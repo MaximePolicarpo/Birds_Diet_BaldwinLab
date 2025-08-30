@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bird Phylogenetic Tree – Diet Reconstruction</title>
+  <script src="https://unpkg.com/phylocanvas"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    h2 {
+      margin-bottom: 10px;
+    }
+    #tree {
+      width: 70%;
+      height: 600px;
+      float: left;
+      border: 1px solid #ccc;
+    }
+    #dietTable {
+      width: 25%;
+      float: right;
+      border-collapse: collapse;
+    }
+    #dietTable th, #dietTable td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    #dietTable th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h2>Bird Phylogenetic Tree with Ancestral Diets</h2>
+  
+  <div id="tree"></div>
+  
+  <table id="dietTable">
+    <thead>
+      <tr><th>Node</th><th>Diet Category</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>–</td><td>Hover over a node</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    async function loadData() {
+      // Load tree and diet data
+      const treeFile = await fetch("species_tree.nwk").then(r => r.text());
+      const diet = await fetch("diet.json").then(r => r.json());
+
+      // Create tree visualization
+      const tree = PhyloCanvas.createTree('tree', { newick: treeFile });
+
+      // On hover, update the table with diet info
+      tree.on('mouseover', (node) => {
+        const dietInfo = diet[node.id] || "Unknown";
+        document.querySelector("#dietTable tbody").innerHTML =
+          `<tr><td>${node.id}</td><td>${dietInfo}</td></tr>`;
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
